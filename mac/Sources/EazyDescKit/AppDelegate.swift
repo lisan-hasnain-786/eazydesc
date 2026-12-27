@@ -154,7 +154,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: "Save")
         alert.addButton(withTitle: "Cancel")
         alert.window.initialFirstResponder = field
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let answer = alert.runModal()
+        defer {
+            // Set from the menu bar, there is no window to go back to. Wait for the result to be spoken.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                if NSApp.isActive, NSApp.modalWindow == nil, KeyboardWindow.noneOpen() { NSApp.hide(nil) }
+            }
+        }
+        guard answer == .alertFirstButtonReturn else { return }
         let key = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty else { return }
         Windows.speak(KeyStore.save(key) ? "API key saved." : "Failed. The key could not be saved.")
