@@ -28,4 +28,4 @@ jobs:
           gh release download --pattern '*-windows-x64.zip' --dir out
           ditto -c -k --norsrc --noextattr --keepParent mac/dist/EazyDesc.app "out/EazyDesc-$version-mac.zip"
           (cd out && shasum -a 256 *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release create "v$version" out/* --draft --target "$GITHUB_SHA" --title "EazyDesc $version" --notes "Draft"
+          gh release create "v$version" out/* --draft --target "$GITHUB_SHA" --title "EazyDesc $version" --notes-file mac/RELEASE_NOTES.md
