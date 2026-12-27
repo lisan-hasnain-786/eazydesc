@@ -1,7 +1,7 @@
 name: Release the Mac app
 
-# Runs only when someone starts it. Tests and builds the Mac app, then saves a draft release
-# with it and the newest Windows download. A draft stays hidden until someone publishes it.
+# Runs only when someone starts it. Tests and builds the Mac app, then publishes it
+# with the newest Windows download. If a test fails or the app doesn't open, nothing is published.
 on: workflow_dispatch
 
 permissions:
@@ -20,7 +20,13 @@ jobs:
         run: |
           UNIVERSAL=1 SIGN_IDENTITY=- ./mac/build.sh
           lipo mac/dist/EazyDesc.app/Contents/MacOS/EazyDesc -verify_arch arm64 x86_64
-      - name: Save a draft release
+      - name: Open it
+        run: |
+          open -n mac/dist/EazyDesc.app
+          sleep 10
+          pgrep -x EazyDesc
+          pkill -x EazyDesc
+      - name: Publish
         run: |
           version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' mac/Info.plist)"
           if gh release view "v$version" >/dev/null 2>&1; then echo "v$version already exists"; exit 1; fi
@@ -28,4 +34,4 @@ jobs:
           gh release download --pattern '*-windows-x64.zip' --dir out
           ditto -c -k --norsrc --noextattr --keepParent mac/dist/EazyDesc.app "out/EazyDesc-$version-mac.zip"
           (cd out && shasum -a 256 *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release create "v$version" out/* --draft --target "$GITHUB_SHA" --title "EazyDesc $version" --notes-file mac/RELEASE_NOTES.md
+          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "EazyDesc $version" --notes-file mac/RELEASE_NOTES.md
