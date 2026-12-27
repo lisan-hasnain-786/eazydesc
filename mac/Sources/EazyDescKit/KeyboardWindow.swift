@@ -13,6 +13,11 @@ final class KeyboardWindow: NSWindow {
 
     var shortcuts: [Shortcut] = []
 
+    /// True when nothing of EazyDesc is left to read, so the keyboard belongs to the app the user came from.
+    static func noneOpen(except closing: NSWindow? = nil) -> Bool {
+        !(NSApp?.windows ?? []).contains { $0 is KeyboardWindow && $0 !== closing && $0.isVisible }
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let pressed = event.modifierFlags.intersection([.command, .control, .option, .shift])
         let key = event.charactersIgnoringModifiers?.lowercased()

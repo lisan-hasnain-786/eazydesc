@@ -153,5 +153,9 @@ final class PreferencesWindow: NSObject, NSWindowDelegate {
 
     func windowDidResignKey(_ notification: Notification) { actions.pauseShortcut(false) }
 
-    func windowWillClose(_ notification: Notification) { actions.pauseShortcut(false) }
+    func windowWillClose(_ notification: Notification) {
+        actions.pauseShortcut(false)
+        // Opened from the menu bar, there is no other window to go back to.
+        if KeyboardWindow.noneOpen(except: window) { NSApp?.hide(nil) }
+    }
 }

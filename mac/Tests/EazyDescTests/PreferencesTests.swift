@@ -93,4 +93,17 @@ final class PreferencesTests: XCTestCase {
         XCTAssertTrue(try press("l", in: window))
         XCTAssertTrue(window.text.string.contains("Command L. Open at login: on."))
     }
+
+    /// Closing Preferences gives the keyboard back only when no description is open behind it.
+    func testPreferencesKnowsWhetherItIsTheLastWindow() {
+        _ = NSApplication.shared
+        let preferences = window(Saved()), other = window(Saved())
+        preferences.window.orderFrontRegardless()
+        XCTAssertTrue(KeyboardWindow.noneOpen(except: preferences.window))
+        other.window.orderFrontRegardless()
+        XCTAssertFalse(KeyboardWindow.noneOpen(except: preferences.window))
+        other.window.orderOut(nil)
+        preferences.window.orderOut(nil)
+        XCTAssertTrue(KeyboardWindow.noneOpen())
+    }
 }
