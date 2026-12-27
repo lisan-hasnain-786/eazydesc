@@ -228,4 +228,29 @@ final class AppTests: XCTestCase {
         pasteboard.setData(Self.png(width: 8, height: 8), forType: .png)
         XCTAssertEqual(try ItemReader.fromClipboard(pasteboard).picture.mediaType, "image/png")
     }
+
+    /// The caret is what lets the arrow keys read by line, word and character.
+    func testTheDescriptionHasACaretButCannotBeChanged() async throws {
+        let answers = Answers([.success("First line.\nSecond line.")])
+        let windows = windows(answers)
+        windows.describe(try item())
+        await windows.session.settle()
+        let text = windows.descriptionText
+        XCTAssertTrue(text.isEditable)
+        XCTAssertEqual(text.selectedRange(), NSRange(location: 0, length: 0))
+        text.moveDown(nil)
+        XCTAssertEqual(text.selectedRange().location, 12)
+        text.insertText("x", replacementRange: NSRange(location: 0, length: 0))
+        text.deleteBackward(nil)
+        XCTAssertEqual(text.string, "First line.\nSecond line.")
+    }
+
+    func testASpokenAnswerSaysWhenItWasCutShort() async throws {
+        var spoken: [String] = []
+        let session = Session(send: { _, _ in Reply(parts: [.text("Half")], isCutShort: true) },
+                              announce: { spoken.append($0) })
+        session.describe(try item())
+        await session.settle()
+        XCTAssertEqual(spoken.last, "Half The answer was cut short. Ask a follow-up to hear the rest.")
+    }
 }

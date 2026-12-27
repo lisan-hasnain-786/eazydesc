@@ -148,8 +148,9 @@ public final class Session {
         }
         let unclear = ["Couldn't make this out", "Couldn’t make this out"].contains { reply.text.hasPrefix($0) }
         status = unclear ? "Couldn't recognize the picture." : (wasFollowUp ? "Answer ready." : "Description ready.")
+        if reply.isCutShort { status = "The answer was cut short. Ask a follow-up to hear the rest." }
         onChange()
-        announce(reply.text)
+        announce(reply.isCutShort ? "\(reply.text) \(status)" : reply.text)
     }
 
     private func recover(from error: Error) {

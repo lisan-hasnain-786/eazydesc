@@ -30,7 +30,13 @@ final class KeyboardWindow: NSWindow {
 }
 
 /// Text that can be read and selected but not changed. Tab leaves it.
+///
+/// macOS only gives an editable text view a caret, and the caret is what lets the arrow keys
+/// read lines, words and characters. So it is editable but refuses every change.
 final class ReadingView: NSTextView {
+    override func shouldChangeText(in range: NSRange, replacementString: String?) -> Bool { false }
+    override func cancelOperation(_ sender: Any?) { window?.performClose(sender) }
+
     override func insertTab(_ sender: Any?) { window?.selectNextKeyView(sender) }
     override func insertBacktab(_ sender: Any?) { window?.selectPreviousKeyView(sender) }
 
@@ -45,7 +51,9 @@ final class ReadingView: NSTextView {
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
         let text = ReadingView(frame: NSRect(x: 0, y: 0, width: 500, height: 200))
-        text.isEditable = false
+        text.allowsUndo = false
+        text.isContinuousSpellCheckingEnabled = false
+        text.isGrammarCheckingEnabled = false
         text.isRichText = false
         text.font = .preferredFont(forTextStyle: .body)
         text.textColor = .textColor
@@ -61,7 +69,12 @@ final class ReadingView: NSTextView {
 
     /// Replaces the text, leaving it alone when nothing changed so the reader keeps its place.
     func show(_ value: String) {
-        if string != value { string = value }
+        guard string != value else { return }
+        let caret = selectedRange()
+        let grew = value.hasPrefix(string)
+        string = value
+        // More of the same text keeps the reader's place; new text starts at the top.
+        setSelectedRange(grew ? caret : NSRange(location: 0, length: 0))
     }
 }
 

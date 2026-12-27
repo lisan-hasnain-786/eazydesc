@@ -64,6 +64,11 @@ final class ClaudeTests: XCTestCase {
         XCTAssertEqual(try read(events(["A dog ", "on grass."])).text, "A dog on grass.")
     }
 
+    func testAnAnswerThatRanOutOfRoomSaysSo() throws {
+        XCTAssertTrue(try read(events(["Half"], stop: "max_tokens")).isCutShort)
+        XCTAssertFalse(try read(events(["Whole."])).isCutShort)
+    }
+
     func testRefusalCutOffEmptyAndErrorsAreReported() {
         XCTAssertThrowsError(try read(events(["No"], stop: "refusal"))) { XCTAssertEqual($0 as? ClaudeError, .refused) }
         XCTAssertThrowsError(try read(events(["Half"], finished: false))) { XCTAssertEqual($0 as? ClaudeError, .cutOff) }

@@ -3,6 +3,8 @@ import Foundation
 /// A finished answer from Claude.
 public struct Reply: Equatable, Sendable {
     public var parts: [Conversation.Part]
+    /// Claude ran out of room before the end.
+    public var isCutShort = false
 
     public var text: String {
         parts.compactMap { if case .text(let text) = $0 { return text } else { return nil } }.joined()
@@ -90,7 +92,7 @@ public struct ReplyReader {
                 break
             }
         }
-        let reply = Reply(parts: parts)
+        let reply = Reply(parts: parts, isCutShort: stopReason == "max_tokens")
         if reply.text.isEmpty { throw ClaudeError.empty }
         return reply
     }
