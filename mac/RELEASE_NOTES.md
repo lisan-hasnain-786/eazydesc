@@ -3,6 +3,8 @@ A fix for the Mac app. The Windows app is unchanged, so its download is still 1.
 ## Fixed on Mac
 
 - Closing Preferences or the API key window after opening it from the menu bar takes you back to the app you were in. Before, VoiceOver was left with no window.
+- The arrow keys read the description and the answers by line, word and character.
+- If an answer is cut short, EazyDesc says so.
 
 ## Downloads
 
